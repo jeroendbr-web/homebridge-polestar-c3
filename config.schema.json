@@ -7,55 +7,190 @@
   "footerDisplay": "The login session is stored in the Homebridge storage folder (`polestar-c3/`), so the plugin does not log in with your password on every restart.",
   "schema": {
     "type": "object",
-    "required": ["email", "password"],
+    "required": [
+      "email",
+      "password"
+    ],
     "properties": {
-      "name": { "title": "Name", "type": "string", "default": "Polestar" },
-      "email": { "title": "Polestar ID (email)", "type": "string", "format": "email" },
-      "password": { "title": "Password", "type": "string", "x-schema-form": { "type": "password" } },
-      "vin": { "title": "VIN (optional)", "type": "string", "description": "Only needed with multiple vehicles or a guest account." },
-      "pollIntervalMinutes": { "title": "Refresh interval (minutes)", "type": "integer", "default": 10, "minimum": 5, "maximum": 60 },
-      "activePollIntervalMinutes": { "title": "Refresh interval while charging/climate is on (minutes)", "type": "integer", "default": 5, "minimum": 5, "maximum": 30 },
-      "lowBatteryThreshold": { "title": "Low battery threshold (%)", "type": "integer", "default": 20, "minimum": 5, "maximum": 80 },
-      "enableLock": { "title": "Lock (with battery status)", "type": "boolean", "default": true },
-      "enableClimate": { "title": "Climate", "type": "boolean", "default": true },
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Polestar"
+      },
+      "email": {
+        "title": "Polestar ID (email)",
+        "type": "string",
+        "format": "email"
+      },
+      "password": {
+        "title": "Password",
+        "type": "string",
+        "x-schema-form": {
+          "type": "password"
+        }
+      },
+      "vin": {
+        "title": "VIN (optional)",
+        "type": "string",
+        "description": "Only needed with multiple vehicles or a guest account."
+      },
+      "pollIntervalMinutes": {
+        "title": "Refresh interval (minutes)",
+        "type": "integer",
+        "default": 20,
+        "minimum": 5,
+        "maximum": 60,
+        "description": "Advised: 20 minutes or more. Polestar does not publish limits; polling too often can get your Polestar account temporarily blocked (also for the official Polestar app)."
+      },
+      "activePollIntervalMinutes": {
+        "title": "Refresh interval while charging/climate is on (minutes)",
+        "type": "integer",
+        "default": 15,
+        "minimum": 5,
+        "maximum": 60,
+        "description": "Advised: 15 minutes or more. Used while the car is charging or climate is on."
+      },
+      "lowBatteryThreshold": {
+        "title": "Low battery threshold (%)",
+        "type": "integer",
+        "default": 20,
+        "minimum": 5,
+        "maximum": 80
+      },
+      "enableLock": {
+        "title": "Lock (with battery status)",
+        "type": "boolean",
+        "default": true
+      },
+      "enableClimate": {
+        "title": "Climate",
+        "type": "boolean",
+        "default": true
+      },
       "climateAccessory": {
         "title": "Show climate as",
         "type": "string",
         "default": "switch",
         "oneOf": [
-          { "title": "Switch (on/off)", "enum": ["switch"] },
-          { "title": "Thermostat (target and cabin temperature)", "enum": ["thermostat"] }
+          {
+            "title": "Switch (on/off)",
+            "enum": [
+              "switch"
+            ]
+          },
+          {
+            "title": "Thermostat (target and cabin temperature)",
+            "enum": [
+              "thermostat"
+            ]
+          }
         ],
-        "condition": { "functionBody": "return model.enableClimate !== false;" }
+        "condition": {
+          "functionBody": "return model.enableClimate !== false;"
+        }
       },
-      "climateTemperature": { "title": "Climate target temperature (°C)", "type": "number", "default": 21, "minimum": 16, "maximum": 28, "multipleOf": 0.5 },
-      "enableChargerSensor": { "title": "Charger connected sensor", "type": "boolean", "default": true },
-      "enableOpenings": { "title": "Door / window / tailgate sensors", "type": "boolean", "default": true },
-      "enableWarnings": { "title": "Tyre pressure and service warnings", "type": "boolean", "default": false },
-      "enableChargeSwitch": { "title": "Charging switch (only overrides an active charging schedule)", "type": "boolean", "default": false },
-      "enableHonkFlash": { "title": "Find my car button", "type": "boolean", "default": false },
+      "climateTemperature": {
+        "title": "Climate target temperature (°C)",
+        "type": "number",
+        "default": 21,
+        "minimum": 16,
+        "maximum": 28,
+        "multipleOf": 0.5
+      },
+      "enableChargerSensor": {
+        "title": "Charger connected sensor",
+        "type": "boolean",
+        "default": true
+      },
+      "enableOpenings": {
+        "title": "Door / window / tailgate sensors",
+        "type": "boolean",
+        "default": true
+      },
+      "enableWarnings": {
+        "title": "Tyre pressure and service warnings",
+        "type": "boolean",
+        "default": false
+      },
+      "enableChargeSwitch": {
+        "title": "Charging switch (only overrides an active charging schedule)",
+        "type": "boolean",
+        "default": false
+      },
+      "enableHonkFlash": {
+        "title": "Find my car button",
+        "type": "boolean",
+        "default": false
+      },
       "honkFlashMode": {
         "title": "Find my car does",
         "type": "string",
         "default": "flash",
         "oneOf": [
-          { "title": "Flash lights only", "enum": ["flash"] },
-          { "title": "Honk and flash", "enum": ["honk_and_flash"] }
+          {
+            "title": "Flash lights only",
+            "enum": [
+              "flash"
+            ]
+          },
+          {
+            "title": "Honk and flash",
+            "enum": [
+              "honk_and_flash"
+            ]
+          }
         ],
-        "condition": { "functionBody": "return model.enableHonkFlash === true;" }
+        "condition": {
+          "functionBody": "return model.enableHonkFlash === true;"
+        }
       },
-      "disableWrites": { "title": "Kill switch: block all commands (read-only)", "type": "boolean", "default": false }
+      "disableWrites": {
+        "title": "Kill switch: block all commands (read-only)",
+        "type": "boolean",
+        "default": false
+      }
     }
   },
   "layout": [
-    { "type": "fieldset", "title": "Account", "items": ["email", "password", "vin"] },
     {
-      "type": "fieldset", "title": "Accessories", "expandable": true, "expanded": true,
-      "items": ["enableLock", "enableClimate", "climateAccessory", "climateTemperature", "enableChargerSensor", "enableOpenings", "enableWarnings", "enableChargeSwitch", "enableHonkFlash", "honkFlashMode"]
+      "type": "fieldset",
+      "title": "Account",
+      "items": [
+        "email",
+        "password",
+        "vin"
+      ]
     },
     {
-      "type": "fieldset", "title": "Advanced", "expandable": true, "expanded": false,
-      "items": ["pollIntervalMinutes", "activePollIntervalMinutes", "lowBatteryThreshold", "disableWrites", "name"]
+      "type": "fieldset",
+      "title": "Accessories",
+      "expandable": true,
+      "expanded": true,
+      "items": [
+        "enableLock",
+        "enableClimate",
+        "climateAccessory",
+        "climateTemperature",
+        "enableChargerSensor",
+        "enableOpenings",
+        "enableWarnings",
+        "enableChargeSwitch",
+        "enableHonkFlash",
+        "honkFlashMode"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Advanced",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "pollIntervalMinutes",
+        "activePollIntervalMinutes",
+        "lowBatteryThreshold",
+        "disableWrites",
+        "name"
+      ]
     }
   ]
 }

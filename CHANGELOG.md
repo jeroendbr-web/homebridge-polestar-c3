@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.2.4-beta.1 — 24 November 2026 (test version)
-Attempt to fix the official Polestar app failing to control the car while the plugin runs.
+## 0.2.4 — 2 December 2026
+Fixes the official Polestar app failing to control the car while the plugin runs (tested for a week on a Polestar 3).
 - The connection to Polestar is closed after every poll and command instead of being kept open with a ping every 30 s.
-- Calmer polling: minimum 5 minutes, also while charging or with climate on (was 2).
+- Calmer polling by default: every 20 minutes, 15 while charging or climate is on (was 10 and 2). Still configurable down to 5 minutes; the settings screen explains the risk and the log warns below 10 minutes.
 - When Polestar limits requests (RESOURCE_EXHAUSTED / HTTP 429), polling slows down (up to 6x, max 60 min) and failed reads are not retried.
 - Commands are never stacked: a second command while one is being sent, or the same command within 30 s, is skipped. Lock/climate commands are not sent when the car is already in that state.
+- Existing configurations keep their own intervals; only unset values use the new defaults.
 
 ## 0.2.3 — 18 November 2026
 Verified by Homebridge 🎉. Suggestions from the review:

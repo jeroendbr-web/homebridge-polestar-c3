@@ -67,8 +67,8 @@ Then restart Homebridge and fill in your details under **Plugins → Polestar �
 |---|---|---|
 | `email`, `password` | Polestar ID | — |
 | `vin` | Only needed with multiple vehicles | first vehicle |
-| `pollIntervalMinutes` | Refresh interval | 10 |
-| `activePollIntervalMinutes` | Interval while charging or climate is on | 2 |
+| `pollIntervalMinutes` | Refresh interval (advised: 20 or more) | 20 |
+| `activePollIntervalMinutes` | Interval while charging or climate is on (advised: 15 or more) | 15 |
 | `climateAccessory` | `switch` or `thermostat` | `switch` |
 | `climateTemperature` | Target temperature (16–28 °C) | 21 |
 | `lowBatteryThreshold` | Low battery threshold (%) | 20 |
@@ -76,6 +76,10 @@ Then restart Homebridge and fill in your details under **Plugins → Polestar �
 | `enableWarnings`, `enableChargeSwitch`, `enableHonkFlash` | Accessory on/off | `false` |
 | `honkFlashMode` | `flash` or `honk_and_flash` | `flash` |
 | `disableWrites` | Read-only mode | `false` |
+
+### Polling frequency
+
+Polestar does not publish limits for the backend this plugin uses. Polling too often has led to accounts being **blocked for about 48 hours, including for the official Polestar app**. The defaults (20 minutes, 15 while charging or climate is on) have proven safe. Shorter intervals are possible (minimum 5 minutes), but the plugin logs a warning below 10 minutes. The connection to Polestar is closed between polls, and polling slows down automatically when Polestar starts limiting requests.
 
 The login session (refresh token) is stored in `<homebridge storage>/polestar-c3/`, so the plugin does not log in with your password on every restart. Delete that folder to force a fresh login.
 

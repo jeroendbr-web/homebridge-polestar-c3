@@ -215,3 +215,21 @@ test('commands are not stacked or repeated, connection is closed, rate limits sl
     assert.strictEqual(p.backoff, 1);
     p.shutdown();
 });
+
+test('polling defaults and short-interval warning', async () => {
+    const hap = await loadHap();
+    const api = makeApi(hap, os.tmpdir());
+    const { PolestarPlatform } = require('../lib/platform');
+    const warnings = [];
+    const wlog = Object.assign(() => {}, { info() {}, error() {}, debug() {}, warn: (m) => warnings.push(m) });
+    const p = new PolestarPlatform(wlog, { email: 'a@b.c', password: 'x' }, api);
+    assert.strictEqual(p.pollMinutes(), 20);
+    assert.strictEqual(p.activePollMinutes(), 15);
+    assert.strictEqual(p.checkPollIntervals(), false);
+    p.config.pollIntervalMinutes = 2;      // below the minimum → clamped to 5
+    p.config.activePollIntervalMinutes = 8;
+    assert.strictEqual(p.pollMinutes(), 5);
+    assert.strictEqual(p.checkPollIntervals(), true);
+    assert.match(warnings[0], /temporarily block/);
+    p.shutdown();
+});
