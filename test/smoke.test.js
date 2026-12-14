@@ -178,20 +178,21 @@ test('commands are not stacked or repeated, connection is closed, rate limits sl
     const lock = api.registered.find((a) => a.context.kind === 'lock').getService(S.LockMechanism);
     const target = lock.getCharacteristic(C.LockTargetState);
 
-    // already locked → no command
+    // cached state says locked, but the command is still sent (cache may be stale)
     await target.handleSetRequest(C.LockTargetState.SECURED);
-    assert.deepStrictEqual(calls, []);
+    assert.deepStrictEqual(calls, ['lock']);
 
     // unlock once, then a duplicate within 30 s is dropped
     await target.handleSetRequest(C.LockTargetState.UNSECURED);
     p.state.locked = true; // pretend a refresh saw it locked again
     await target.handleSetRequest(C.LockTargetState.UNSECURED);
-    assert.deepStrictEqual(calls, ['unlock']);
+    assert.deepStrictEqual(calls, ['lock', 'unlock']);
 
     // a command in flight blocks a second one with the same key
     let release;
     client.lock = () => new Promise((r) => { release = () => r({ ok: true }); });
     p.state.locked = false;
+    p.lastCommand.clear(); // the earlier 'lock' is within 30 s
     const first = target.handleSetRequest(C.LockTargetState.SECURED);
     p.lastCommand.clear();
     await target.handleSetRequest(C.LockTargetState.SECURED);
@@ -231,5 +232,23 @@ test('polling defaults and short-interval warning', async () => {
     assert.strictEqual(p.pollMinutes(), 5);
     assert.strictEqual(p.checkPollIntervals(), true);
     assert.match(warnings[0], /temporarily block/);
+    p.shutdown();
+});
+
+test('climate start is sent even when the cached state says climate is already on', async () => {
+    const hap = await loadHap();
+    const api = makeApi(hap, fs.mkdtempSync(path.join(os.tmpdir(), 'hb-')));
+    const { PolestarPlatform } = require('../lib/platform');
+    const p = new PolestarPlatform(log, { email: 'a@b.c', password: 'x' }, api);
+    const calls = [];
+    p.client = fakeClient(calls);
+    p.client.close = () => {};
+    p.vehicle = { vin: 'YSMTEST0000000001' }; p.model = 'Polestar 3';
+    p.setupAccessories();
+    p.state.climateOn = true; // stale: climate switched itself off since the last poll
+    const { Service: S, Characteristic: C } = hap;
+    const sw = api.registered.find((a) => a.context.kind === 'climate').getService(S.Switch);
+    await sw.getCharacteristic(C.On).handleSetRequest(true);
+    assert.deepStrictEqual(calls, [['climateStart', 21]]);
     p.shutdown();
 });

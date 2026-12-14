@@ -1,11 +1,14 @@
 # Changelog
 
+## 0.2.5 — 14 December 2026
+- Fix: turning climate on (or locking/unlocking) from HomeKit sometimes did nothing. The plugin skipped the command when its cached state, up to one poll interval old, said the car was already in that state — e.g. after climate had switched itself off or was changed in the Polestar app — and logged nothing. Commands you give are now always sent; only duplicates within 30 s and commands still in flight are skipped (and logged).
+
 ## 0.2.4 — 2 December 2026
 Fixes the official Polestar app failing to control the car while the plugin runs (tested for a week on a Polestar 3).
 - The connection to Polestar is closed after every poll and command instead of being kept open with a ping every 30 s.
 - Calmer polling by default: every 20 minutes, 15 while charging or climate is on (was 10 and 2). Still configurable down to 5 minutes; the settings screen explains the risk and the log warns below 10 minutes.
 - When Polestar limits requests (RESOURCE_EXHAUSTED / HTTP 429), polling slows down (up to 6x, max 60 min) and failed reads are not retried.
-- Commands are never stacked: a second command while one is being sent, or the same command within 30 s, is skipped. Lock/climate commands are not sent when the car is already in that state.
+- Commands are never stacked: a second command while one is being sent, or the same command within 30 s, is skipped.
 - Existing configurations keep their own intervals; only unset values use the new defaults.
 
 ## 0.2.3 — 18 November 2026
