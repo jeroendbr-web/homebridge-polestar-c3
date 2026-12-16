@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6 — 16 December 2026
+- Fix: password login failed with "Auth page did not contain resume URL" since Polestar ID moved its login page to Keycloak (`auth.polestar.com`, late November 2026). The login now follows the Keycloak flow (ported from kaohlive/Polestar v3.5.3); the old flow is kept as fallback. Stored sessions were not affected until they expired. Thanks @alantiller for reporting (#1).
+- A wrong password, a one-time-code (two-step verification) page or another step on the Polestar ID login is reported with what to do, and the plugin stops retrying until Homebridge is restarted, so it never keeps posting the password (lockout risk).
+- gzip-compressed replies from Polestar (e.g. to lock/unlock) are now decompressed (capped at 4 MB) instead of rejected.
+
 ## 0.2.5 — 14 December 2026
 - Fix: turning climate on (or locking/unlocking) from HomeKit sometimes did nothing. The plugin skipped the command when its cached state, up to one poll interval old, said the car was already in that state — e.g. after climate had switched itself off or was changed in the Polestar app — and logged nothing. Commands you give are now always sent; only duplicates within 30 s and commands still in flight are skipped (and logged).
 

@@ -151,13 +151,31 @@ test('client routes its messages to the Homebridge logger', () => {
     assert.deepStrictEqual(seen, [['debug', 'goaway'], ['warn', 'ping failed']]);
 });
 
-test('compressed gRPC frames are rejected, not thrown from an event handler', async () => {
+test('a bad compressed gRPC frame is reported as an error, not thrown from an event handler', async () => {
     const { parseFrames } = require('../lib/polestar-c3/grpc');
-    const frame = Buffer.from([1, 0, 0, 0, 1, 0x42]); // compressed flag set
-    assert.throws(() => parseFrames(frame), /Compressed/);
+    const frame = Buffer.from([1, 0, 0, 0, 1, 0x42]); // compressed flag set, not valid gzip
+    assert.throws(() => parseFrames(frame, 'gzip'));
     const src = fs.readFileSync(path.join(__dirname, '../lib/polestar-c3/grpc.js'), 'utf8');
-    assert.ok(!/accept-encoding': 'identity,gzip'/.test(src));
-    assert.ok(/try \{\s*frames = parseFrames\(body\);/.test(src));
+    assert.ok(/try \{\s*frames = parseFrames\(body/.test(src));
+    assert.ok(/maxOutputLength/.test(src)); // decompression is capped
+});
+
+test('login errors the user must fix stop the retry loop', async () => {
+    const hap = await loadHap();
+    const api = makeApi(hap, fs.mkdtempSync(path.join(os.tmpdir(), 'hb-')));
+    const { PolestarPlatform } = require('../lib/platform');
+    const { InvalidCredentialsError } = require('../lib/polestar-c3/auth');
+    const errors = [];
+    const elog = Object.assign(() => {}, { info() {}, warn() {}, debug() {}, error: (m) => errors.push(m) });
+    const p = new PolestarPlatform(elog, { email: 'a@b.c', password: 'x' }, api);
+    p.start = async () => { throw new InvalidCredentialsError('Invalid username or password'); };
+    await p.startWithRetry();
+    assert.strictEqual(p.retryTimer, null);
+    assert.match(errors[0], /Check the email address and password.*will not retry/);
+    p.start = async () => { throw new Error('network down'); };
+    await p.startWithRetry();
+    assert.ok(p.retryTimer);
+    p.shutdown();
 });
 
 test('commands are not stacked or repeated, connection is closed, rate limits slow polling', async () => {

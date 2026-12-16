@@ -90,12 +90,13 @@ npm install
 npm test
 ```
 
-The Polestar client in `lib/polestar-c3/` is a copy of `clone_modules/polestar-c3/` from [kaohlive/Polestar](https://github.com/kaohlive/Polestar) (v3.5.0), with two small local changes, each marked with a `homebridge-polestar-c3:` comment:
+The Polestar client in `lib/polestar-c3/` is a copy of `clone_modules/polestar-c3/` from [kaohlive/Polestar](https://github.com/kaohlive/Polestar) (v3.5.0, with `auth.js` and `grpc.js` from v3.5.3 for the Keycloak login and gzip replies), with one small local change, marked with a `homebridge-polestar-c3:` comment:
 
-- `grpc.js` only asks for uncompressed replies, and a compressed frame is rejected as an error instead of throwing in an event handler.
 - `client.js` accepts an optional `logger` so its messages go through the Homebridge log.
 
-When updating the client from upstream, re-apply these changes.
+`test/auth-keycloak.test.js` and `test/grpc-compression.test.js` come from the same upstream project.
+
+When updating the client from upstream, re-apply this change.
 
 ## Credits
 
