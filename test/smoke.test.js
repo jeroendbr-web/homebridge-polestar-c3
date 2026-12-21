@@ -270,3 +270,45 @@ test('climate start is sent even when the cached state says climate is already o
     assert.deepStrictEqual(calls, [['climateStart', 21]]);
     p.shutdown();
 });
+
+test('climate switch stays on while the car has not yet confirmed the start', async () => {
+    const hap = await loadHap();
+    const api = makeApi(hap, fs.mkdtempSync(path.join(os.tmpdir(), 'hb-')));
+    const { PolestarPlatform } = require('../lib/platform');
+    const warnings = [];
+    const wlog = Object.assign(() => {}, { info() {}, error() {}, debug() {}, warn: (m) => warnings.push(m) });
+    const p = new PolestarPlatform(wlog, { email: 'a@b.c', password: 'x' }, api);
+    const calls = [];
+    p.client = fakeClient(calls);
+    let label = 'IDLE';
+    p.client.getLatestClimate = async () => ({ climate: { running_status_label: label } });
+    p.vehicle = { vin: 'YSMTEST0000000001' }; p.model = 'Polestar 3';
+    p.setupAccessories();
+    await p.refresh();
+    const { Service: S, Characteristic: C } = hap;
+    const on = api.registered.find((a) => a.context.kind === 'climate').getService(S.Switch).getCharacteristic(C.On);
+    assert.strictEqual(on.value, false);
+
+    await on.handleSetRequest(true);
+    await p.refresh();                 // car still reports IDLE shortly after the command
+    assert.strictEqual(p.state.climateOn, true);
+    assert.strictEqual(on.value, true);
+
+    label = 'ACTIVE';                  // car confirms
+    await p.refresh();
+    assert.strictEqual(p.climatePending, null);
+    assert.strictEqual(p.state.climateOn, true);
+
+    // a start the car never confirms: after the window the switch follows the car again
+    label = 'IDLE';
+    await p.refresh();
+    assert.strictEqual(p.state.climateOn, false);
+    p.lastCommand.clear();
+    await on.handleSetRequest(true);
+    p.climatePending.until = Date.now() - 1;
+    await p.refresh();
+    assert.strictEqual(p.state.climateOn, false);
+    assert.strictEqual(on.value, false);
+    assert.match(warnings.join('\n'), /not confirmed by the car/);
+    p.shutdown();
+});

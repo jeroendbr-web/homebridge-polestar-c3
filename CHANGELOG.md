@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.7 — 21 December 2026
+- Fix: after turning climate on (or off) in HomeKit, the switch could flip back after about 20 seconds, so you had to tap it twice. The car only reports the new climate state after about a minute. The switch now keeps the state you chose for up to 2 minutes while the plugin checks the car (after 20, 70 and 125 s); if the car has not confirmed by then, the switch follows the car again and the log says so. Same fix as kaohlive/Polestar v3.5.3.
+
 ## 0.2.6 — 16 December 2026
 - Fix: password login failed with "Auth page did not contain resume URL" since Polestar ID moved its login page to Keycloak (`auth.polestar.com`, late November 2026). The login now follows the Keycloak flow (ported from kaohlive/Polestar v3.5.3); the old flow is kept as fallback. Stored sessions were not affected until they expired. Thanks @alantiller for reporting (#1).
 - A wrong password, a one-time-code (two-step verification) page or another step on the Polestar ID login is reported with what to do, and the plugin stops retrying until Homebridge is restarted, so it never keeps posting the password (lockout risk).
