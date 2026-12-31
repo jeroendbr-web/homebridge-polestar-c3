@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/jeroendbr-web/homebridge-polestar-c3/main/assets/icon.png" alt="Plugin icon: a car under the Little Dipper with the pole star" width="120">
+
 # homebridge-polestar-c3
 
 [![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
