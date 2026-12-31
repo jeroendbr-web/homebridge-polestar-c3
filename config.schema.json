@@ -2,6 +2,7 @@
   "pluginAlias": "PolestarC3",
   "pluginType": "platform",
   "singular": true,
+  "customUi": true,
   "strictValidation": false,
   "headerDisplay": "Unofficial Polestar integration using the cloud backend of the Polestar app (C3). Sign in with your Polestar ID. Reverse-engineered API: it may break without notice. Tip: run this plugin as a **child bridge**.",
   "footerDisplay": "The login session is stored in the Homebridge storage folder (`polestar-c3/`), so the plugin does not log in with your password on every restart.",

@@ -1,0 +1,292 @@
+<!-- Settings screen for homebridge-polestar-c3. Homebridge wraps this in a page and
+     loads window.homebridge. Defaults and limits come from config.schema.json. -->
+<style>
+  #c3 {
+    --ink: #1d2126; --soft: #5b636d; --line: #d9dde2; --card: #ffffff; --well: #f1f3f5;
+    --on: #1d2126; --knob: #ffffff; --warn-ink: #7a4300; --warn-bg: #fff1dc;
+    --body: #e4e8ec; --body-line: #b4bcc5; --glass: #c3ccd5; --seat: #ffffff;
+    --low: #f0b429; --medium: #ee7b22; --high: #d43a2a;
+    color: var(--ink); font-size: 15px; line-height: 1.45; max-width: 760px; margin: 0 auto; padding: 4px 2px 12px;
+  }
+  #c3.dark {
+    --ink: #eceff2; --soft: #a3acb6; --line: #3b4148; --card: #24282d; --well: #1a1d21;
+    --on: #eceff2; --knob: #1d2126; --warn-ink: #ffd49a; --warn-bg: #42301a;
+    --body: #343a41; --body-line: #56606a; --glass: #20252a; --seat: #454c54;
+  }
+  #c3, #c3 * { box-sizing: border-box; }
+  #c3 [hidden] { display: none !important; }
+  #c3 section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin: 0 0 14px; }
+  #c3 h2 { font-size: 18px; font-weight: 600; margin: 0 0 14px; color: var(--ink); }
+  #c3 p { margin: 0; color: var(--soft); font-size: 14px; }
+  #c3 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #c3 label.field { display: block; font-weight: 500; margin: 0; }
+  #c3 .field input { display: block; width: 100%; margin-top: 5px; height: 42px; padding: 0 12px; font: inherit; font-weight: 400;
+    color: var(--ink); background: var(--well); border: 1px solid var(--line); border-radius: 9px; }
+  #c3 .field small, #c3 .opt small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; margin-top: 3px; }
+  #c3 .pw { position: relative; display: block; }
+  #c3 .pw input { padding-right: 66px; }
+  #c3 .pw button { position: absolute; right: 5px; top: 5px; height: 32px; padding: 0 10px; }
+  #c3 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  #c3 .plain { font-size: 14px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+  #c3 :focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+
+  #c3 .opt { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); margin: 0; font-weight: 500; cursor: pointer; }
+  #c3 .opt:first-of-type { border-top: 0; }
+  #c3 .opt > span { flex: 1; min-width: 0; }
+  #c3 .opt svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--soft); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  #c3 .switch { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 14px; cursor: pointer;
+    background: var(--body-line); position: relative; transition: background .15s; }
+  #c3 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  #c3 .switch:checked { background: var(--on); }
+  #c3 .switch:checked::after { transform: translateX(18px); background: var(--knob); }
+
+  #c3 .seg { display: flex; background: var(--well); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin: 6px 0 0; }
+  #c3 .seg button { flex: 1; min-height: 36px; padding: 0 10px; border-radius: 7px; color: var(--soft); }
+  #c3 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+
+  #c3 .climate { display: grid; grid-template-columns: 270px 1fr; gap: 28px; align-items: start; }
+  #c3 .climate.disabled .needs { opacity: .4; pointer-events: none; }
+  #c3 .setting { padding: 14px 0 0; }
+  #c3 .setting > div:first-child { display: flex; justify-content: space-between; align-items: baseline; font-weight: 500; }
+  #c3 output { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #c3 #temp-out { font-size: 34px; line-height: 1.1; }
+  #c3 input[type=range] { width: 100%; height: 28px; margin: 4px 0 0; accent-color: var(--on); cursor: pointer; }
+
+  #c3 .car { position: relative; width: 270px; height: 470px; margin: 0 auto; }
+  #c3 .car > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #c3 .heat { position: absolute; width: 84px; height: 96px; padding: 0; border-radius: 14px; color: var(--ink); text-align: center; }
+  #c3 .heat svg { width: 72px; height: 70px; display: block; margin: 0 auto; overflow: visible; }
+  #c3 .heat .shape { fill: var(--seat); stroke: var(--body-line); stroke-width: 1.5; transition: fill .15s; }
+  #c3 .heat .wave { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; display: none; }
+  #c3 .heat[data-level=auto] .shape { stroke-dasharray: 4 3; }
+  #c3 .heat[data-level=low] .shape { fill: var(--low); stroke: var(--low); }
+  #c3 .heat[data-level=medium] .shape { fill: var(--medium); stroke: var(--medium); }
+  #c3 .heat[data-level=high] .shape { fill: var(--high); stroke: var(--high); }
+  #c3 .heat[data-level=low] .wave { stroke: #3a2a00; }
+  #c3 .heat[data-level=low] .w2, #c3 .heat[data-level=medium] .w1, #c3 .heat[data-level=medium] .w3, #c3 .heat[data-level=high] .wave { display: block; }
+  #c3 .heat b { display: block; font-size: 14px; font-weight: 600; line-height: 22px; }
+  #c3 .heat.wheel { height: 74px; }
+  #c3 .heat.wheel svg { width: 50px; height: 50px; }
+  #c3 .heat.wheel .shape { fill: none; stroke-width: 7; stroke-dasharray: none; }
+  #c3 .heat.wheel .spoke { stroke: var(--body-line); stroke-width: 5; fill: none; stroke-linecap: round; }
+  #c3 .heat.wheel[data-level=auto] .shape { stroke-dasharray: 7 4; }
+  #c3 .car-help { text-align: center; }
+
+  #c3 .note { color: var(--warn-ink); background: var(--warn-bg); border-radius: 9px; padding: 10px 12px; margin-top: 14px; }
+  #c3 summary { cursor: pointer; font-size: 18px; font-weight: 600; }
+  #c3 details[open] summary { margin-bottom: 14px; }
+  #c3 .foot { padding: 0 4px; font-size: 13px; }
+  @media (max-width: 620px) {
+    #c3 .fields, #c3 .climate { grid-template-columns: 1fr; }
+    #c3 section { padding: 16px; }
+    #c3 .controls { order: -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { #c3 * { transition: none !important; } }
+</style>
+
+<div id="c3" hidden>
+  <section>
+    <h2>Polestar ID</h2>
+    <div class="fields">
+      <label class="field">Email
+        <input type="email" data-key="email" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">Password
+        <span class="pw"><input type="password" data-key="password" autocomplete="new-password"><button type="button" id="show-pw" class="plain">Show</button></span>
+      </label>
+      <label class="field">VIN (optional)
+        <input type="text" data-key="vin" autocomplete="off" spellcheck="false" maxlength="17">
+        <small>Only needed with more than one car, or a guest account.</small>
+      </label>
+    </div>
+    <p class="note" id="need-login" hidden>Enter your Polestar ID email and password to use the plugin.</p>
+  </section>
+
+  <section>
+    <h2>Climate</h2>
+    <div class="climate" id="climate">
+      <div class="needs">
+        <div class="car" role="group" aria-label="Seat and steering wheel heating">
+          <svg viewBox="0 0 270 470" aria-hidden="true">
+            <g fill="var(--body)" stroke="var(--body-line)" stroke-width="2">
+              <path d="M30 128c-12-1-20 4-21 13 0 6 8 8 21 7zM240 128c12-1 20 4 21 13 0 6-8 8-21 7z"/>
+              <path d="M135 6c46 0 80 8 92 32 9 18 13 48 13 90v234c0 44-4 68-14 82-12 16-46 20-91 20s-79-4-91-20c-10-14-14-38-14-82V128c0-42 4-72 13-90C55 14 89 6 135 6z"/>
+            </g>
+            <path d="M52 34c10-9 24-13 36-14M218 34c-10-9-24-13-36-14" fill="none" stroke="var(--seat)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M56 446c12 6 26 8 40 8M214 446c-12 6-26 8-40 8" fill="none" stroke="#c4473b" stroke-width="5" stroke-linecap="round"/>
+            <path d="M46 112c26-16 56-22 89-22s63 6 89 22l-12 36c-24-8-48-11-77-11s-53 3-77 11z" fill="var(--glass)"/>
+            <path d="M60 432l8-26c20 5 42 7 67 7s47-2 67-7l8 26c-22 6-46 8-75 8s-53-2-75-8z" fill="var(--glass)"/>
+            <path d="M42 136l13 34v210l-11 24zM228 136l-13 34v210l11 24z" fill="var(--glass)"/>
+          </svg>
+          <button type="button" class="heat wheel" data-key="heatSteeringWheel" data-name="Steering wheel" style="left:50px;top:139px"></button>
+          <button type="button" class="heat" data-key="heatFrontLeftSeat" data-name="Front left seat" style="left:50px;top:212px"></button>
+          <button type="button" class="heat" data-key="heatFrontRightSeat" data-name="Front right seat" style="left:136px;top:212px"></button>
+          <button type="button" class="heat" data-key="heatRearLeftSeat" data-name="Rear left seat" style="left:50px;top:311px"></button>
+          <button type="button" class="heat" data-key="heatRearRightSeat" data-name="Rear right seat" style="left:136px;top:311px"></button>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="opt"><span>Climate in HomeKit</span><input type="checkbox" class="switch" data-key="enableClimate"></label>
+        <div class="needs">
+          <div class="setting">
+            <div>Show as</div>
+            <div class="seg" data-key="climateAccessory"><button type="button" value="switch">Switch</button><button type="button" value="thermostat">Thermostat</button></div>
+          </div>
+          <div class="setting">
+            <div><label for="temp">Temperature</label><output id="temp-out" for="temp"></output></div>
+            <input type="range" id="temp" data-key="climateTemperature" data-unit=" °C">
+          </div>
+          <div class="setting">
+            <div>Heating (beta)</div>
+            <p>Tap a seat or the steering wheel to change it. The heating starts together with climate from HomeKit. On Auto, the car decides.</p>
+            <p id="heat-sum" aria-live="polite" style="color:var(--ink);margin-top:8px"></p>
+            <button type="button" class="plain" id="heat-reset">Set everything to Auto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Also show in HomeKit</h2>
+    <label class="opt"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span>Lock<small>Includes the battery level</small></span><input type="checkbox" class="switch" data-key="enableLock"></label>
+    <label class="opt"><svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>
+      <span>Charger connected</span><input type="checkbox" class="switch" data-key="enableChargerSensor"></label>
+    <label class="opt"><svg viewBox="0 0 24 24"><path d="M5 20V10l5-6h9v16zM5 11h14M15 14.5h1.5"/></svg>
+      <span>Doors, windows and tailgate</span><input type="checkbox" class="switch" data-key="enableOpenings"></label>
+    <label class="opt"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.1"/></svg>
+      <span>Tyre pressure and service warnings</span><input type="checkbox" class="switch" data-key="enableWarnings"></label>
+    <label class="opt"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>
+      <span>Charging switch<small>Can only override an active charging schedule</small></span><input type="checkbox" class="switch" data-key="enableChargeSwitch"></label>
+    <label class="opt"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <span>Find my car</span><input type="checkbox" class="switch" data-key="enableHonkFlash"></label>
+    <div class="seg" data-key="honkFlashMode" id="honk-mode"><button type="button" value="flash">Flash the lights</button><button type="button" value="honk_and_flash">Honk and flash</button></div>
+  </section>
+
+  <section>
+    <h2>Refreshing</h2>
+    <p>How often the plugin asks Polestar for the latest status.</p>
+    <div class="setting"><div><label for="poll">Normally</label><output for="poll"></output></div>
+      <input type="range" id="poll" data-key="pollIntervalMinutes" data-unit=" min"></div>
+    <div class="setting"><div><label for="active">While charging or climate is on</label><output for="active"></output></div>
+      <input type="range" id="active" data-key="activePollIntervalMinutes" data-unit=" min"></div>
+    <p class="note" id="poll-warn" hidden>Below 10 minutes, Polestar may block your account for a while, also in the official Polestar app. Advised: 20 minutes normally and 15 while charging or climate is on.</p>
+  </section>
+
+  <section>
+    <details>
+      <summary>Advanced</summary>
+      <label class="field">Name in the Homebridge log<input type="text" data-key="name"></label>
+      <div class="setting"><div><label for="batt">Low battery warning at</label><output for="batt"></output></div>
+        <input type="range" id="batt" data-key="lowBatteryThreshold" data-unit="%"></div>
+      <label class="opt" style="margin-top:8px"><span>Read only<small>Blocks every command to the car</small></span><input type="checkbox" class="switch" data-key="disableWrites"></label>
+    </details>
+  </section>
+  <p class="foot">Unofficial plugin, not made by or linked to Polestar. After saving, restart Homebridge to apply the changes.</p>
+</div>
+
+<script>
+(async () => {
+  const hb = window.homebridge;
+  const root = document.getElementById('c3');
+  const $ = (sel) => root.querySelector(sel);
+  const all = (sel) => [...root.querySelectorAll(sel)];
+  const LEVELS = ['auto', 'off', 'low', 'medium', 'high'];
+  const LABEL = { auto: 'Auto', off: 'Off', low: 'Low', medium: 'Medium', high: 'High' };
+  const waves = (y) => [24, 36, 48].map((x, i) =>
+    `<path class="wave w${i + 1}" d="M${x} ${y}c-5 5 5 9 0 14s5 9 0 14"/>`).join('');
+  const SEAT = `<svg viewBox="0 0 72 70" aria-hidden="true"><rect class="shape" x="10" y="2" width="52" height="44" rx="11"/>
+    <rect class="shape" x="7" y="42" width="58" height="19" rx="9"/><rect class="shape" x="24" y="59" width="24" height="10" rx="5"/>${waves(10)}</svg>`;
+  const WHEEL = `<svg viewBox="0 0 50 50" aria-hidden="true"><path class="spoke" d="M8 24h34M25 26v15"/><circle class="shape" cx="25" cy="25" r="19"/></svg>`;
+
+  let blocks, config, props;
+  try {
+    props = (await hb.getPluginConfigSchema()).schema.properties;
+    blocks = await hb.getPluginConfig();
+    if (!blocks.length) blocks.push({ platform: 'PolestarC3', name: 'Polestar' });
+    config = blocks[0];
+  } catch (err) {
+    console.error(err);
+    hb.showSchemaForm(); // never leave the user without settings
+    return;
+  }
+  try {
+    root.classList.toggle('dark', (await hb.userCurrentLightingMode()) === 'dark');
+  } catch (_) {
+    root.classList.toggle('dark', document.body.classList.contains('dark-mode'));
+  }
+
+  const get = (key) => config[key] ?? props[key].default;
+  const heatLevel = (key) => (LEVELS.includes(get(key)) ? get(key) : 'auto');
+  // Updates run one after the other, so a quick second change never loses to the first.
+  let queue = Promise.resolve();
+  const set = (key, value) => {
+    if (value === '' && key !== 'name') delete config[key];
+    else config[key] = value;
+    render();
+    const copy = JSON.parse(JSON.stringify(blocks));
+    queue = queue.then(() => hb.updatePluginConfig(copy)).catch((err) => {
+      console.error(err);
+      hb.toast.error('The change could not be passed to Homebridge. Reopen the settings and try again.');
+    });
+  };
+
+  function render() {
+    for (const el of all('input[data-key]')) {
+      const v = get(el.dataset.key);
+      if (el.type === 'checkbox') el.checked = v === true;
+      else if (document.activeElement !== el || el.type === 'range') el.value = v ?? '';
+      if (el.type === 'range') {
+        const text = el.value + el.dataset.unit;
+        $(`output[for=${el.id}]`).textContent = text;
+        el.setAttribute('aria-valuetext', text);
+      }
+    }
+    for (const seg of all('.seg')) {
+      for (const b of seg.children) b.setAttribute('aria-pressed', String(b.value === get(seg.dataset.key)));
+    }
+    const climate = get('enableClimate') !== false;
+    const heated = [];
+    for (const b of all('.heat')) {
+      const level = heatLevel(b.dataset.key);
+      b.dataset.level = level;
+      b.querySelector('b').textContent = LABEL[level];
+      b.setAttribute('aria-label', `${b.dataset.name} heating: ${LABEL[level]}. Press to change.`);
+      if (level !== 'auto') heated.push(`${b.dataset.name}: ${LABEL[level].toLowerCase()}`);
+    }
+    $('#heat-sum').textContent = heated.join(', ');
+    $('#heat-reset').hidden = !heated.length;
+    $('#climate').classList.toggle('disabled', !climate);
+    for (const el of all('.needs button, .needs input')) el.disabled = !climate;
+    $('#honk-mode').hidden = get('enableHonkFlash') !== true;
+    $('#poll-warn').hidden = Math.min(get('pollIntervalMinutes'), get('activePollIntervalMinutes')) >= 10;
+    const ready = !!config.email && !!config.password;
+    $('#need-login').hidden = ready;
+    if (ready) hb.enableSaveButton?.(); else hb.disableSaveButton?.();
+  }
+
+  for (const el of all('input[type=range]')) {
+    const p = props[el.dataset.key];
+    el.min = p.minimum; el.max = p.maximum; el.step = p.multipleOf || 1;
+  }
+  for (const el of all('input[data-key]')) {
+    el.addEventListener('input', () => set(el.dataset.key,
+      el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.dataset.key === 'password' ? el.value : el.value.trim()));
+  }
+  for (const seg of all('.seg')) seg.addEventListener('click', (e) => { if (e.target.value) set(seg.dataset.key, e.target.value); });
+  for (const b of all('.heat')) {
+    b.innerHTML = `${b.classList.contains('wheel') ? WHEEL : SEAT}<b></b>`;
+    b.addEventListener('click', () => set(b.dataset.key, LEVELS[(LEVELS.indexOf(heatLevel(b.dataset.key)) + 1) % LEVELS.length]));
+  }
+  $('#heat-reset').addEventListener('click', () => { for (const b of all('.heat')) set(b.dataset.key, 'auto'); });
+  $('#show-pw').addEventListener('click', (e) => {
+    const pw = $('[data-key=password]');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+    e.target.textContent = pw.type === 'password' ? 'Show' : 'Hide';
+  });
+
+  root.hidden = false;
+  render();
+})();
+</script>

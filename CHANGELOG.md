@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0-beta.2 — 31 December 2026
+- New settings screen: tap the seats and steering wheel in a drawing of the car to set the heating, sliders for temperature and refresh intervals, and a light and dark look. Existing settings are kept. If the screen cannot load your settings, Homebridge's standard form is shown instead.
+
 ## 0.3.0-beta.1 — 31 December 2026
 - New: seat and steering wheel heating. Choose a level per seat and for the steering wheel in the settings; it is applied every time climate is started from HomeKit. The default leaves it to the car, as before. Beta: not yet confirmed on a real car.
 
