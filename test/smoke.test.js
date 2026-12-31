@@ -312,3 +312,32 @@ test('climate switch stays on while the car has not yet confirmed the start', as
     assert.match(warnings.join('\n'), /not confirmed by the car/);
     p.shutdown();
 });
+
+test('configured seat and steering wheel heating is sent with climate start', async () => {
+    const hap = await loadHap();
+    const { PolestarPlatform } = require('../lib/platform');
+    const codec = require('../lib/polestar-c3/codec');
+    const { ClimatizationStartRequestSchema, HeatingIntensity } = require('../lib/polestar-c3/messages');
+    const { PolestarC3 } = require('../lib/polestar-c3/client');
+    const start = async (config) => {
+        const p = new PolestarPlatform(log, { email: 'a@b.c', password: 'x', ...config },
+            makeApi(hap, fs.mkdtempSync(path.join(os.tmpdir(), 'hb-'))));
+        // the real client, with only the network call replaced: checks the bytes sent
+        let sent;
+        p.client = new PolestarC3('a@b.c', 'x', {});
+        p.client._vin = 'YSMTEST0000000001';
+        p.client._invocationCall = async (method, req) => { sent = codec.decode(ClimatizationStartRequestSchema, req); return { ok: true }; };
+        p.vehicle = { vin: 'YSMTEST0000000001' };
+        await p.setClimate(true);
+        p.shutdown();
+        return sent;
+    };
+    const heated = await start({ heatFrontLeftSeat: 'high', heatFrontRightSeat: 'off', heatRearLeftSeat: 'nonsense', heatSteeringWheel: 'medium' });
+    assert.strictEqual(heated.front_left_seat, HeatingIntensity.LEVEL3);
+    assert.strictEqual(heated.front_right_seat, HeatingIntensity.OFF);
+    assert.strictEqual(heated.steering_wheel, HeatingIntensity.LEVEL2);
+    assert.ok(!heated.rear_left_seat);
+    assert.ok(!heated.rear_right_seat);
+    const plain = await start({});
+    for (const k of ['front_left_seat', 'front_right_seat', 'rear_left_seat', 'rear_right_seat', 'steering_wheel']) assert.ok(!plain[k]);
+});

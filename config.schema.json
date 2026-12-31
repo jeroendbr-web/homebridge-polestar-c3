@@ -97,6 +97,206 @@
         "maximum": 28,
         "multipleOf": 0.5
       },
+      "heatFrontLeftSeat": {
+        "title": "Front left seat heating",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          {
+            "title": "Let the car decide",
+            "enum": [
+              "auto"
+            ]
+          },
+          {
+            "title": "Off",
+            "enum": [
+              "off"
+            ]
+          },
+          {
+            "title": "Low",
+            "enum": [
+              "low"
+            ]
+          },
+          {
+            "title": "Medium",
+            "enum": [
+              "medium"
+            ]
+          },
+          {
+            "title": "High",
+            "enum": [
+              "high"
+            ]
+          }
+        ],
+        "condition": {
+          "functionBody": "return model.enableClimate !== false;"
+        }
+      },
+      "heatFrontRightSeat": {
+        "title": "Front right seat heating",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          {
+            "title": "Let the car decide",
+            "enum": [
+              "auto"
+            ]
+          },
+          {
+            "title": "Off",
+            "enum": [
+              "off"
+            ]
+          },
+          {
+            "title": "Low",
+            "enum": [
+              "low"
+            ]
+          },
+          {
+            "title": "Medium",
+            "enum": [
+              "medium"
+            ]
+          },
+          {
+            "title": "High",
+            "enum": [
+              "high"
+            ]
+          }
+        ],
+        "condition": {
+          "functionBody": "return model.enableClimate !== false;"
+        }
+      },
+      "heatRearLeftSeat": {
+        "title": "Rear left seat heating",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          {
+            "title": "Let the car decide",
+            "enum": [
+              "auto"
+            ]
+          },
+          {
+            "title": "Off",
+            "enum": [
+              "off"
+            ]
+          },
+          {
+            "title": "Low",
+            "enum": [
+              "low"
+            ]
+          },
+          {
+            "title": "Medium",
+            "enum": [
+              "medium"
+            ]
+          },
+          {
+            "title": "High",
+            "enum": [
+              "high"
+            ]
+          }
+        ],
+        "condition": {
+          "functionBody": "return model.enableClimate !== false;"
+        }
+      },
+      "heatRearRightSeat": {
+        "title": "Rear right seat heating",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          {
+            "title": "Let the car decide",
+            "enum": [
+              "auto"
+            ]
+          },
+          {
+            "title": "Off",
+            "enum": [
+              "off"
+            ]
+          },
+          {
+            "title": "Low",
+            "enum": [
+              "low"
+            ]
+          },
+          {
+            "title": "Medium",
+            "enum": [
+              "medium"
+            ]
+          },
+          {
+            "title": "High",
+            "enum": [
+              "high"
+            ]
+          }
+        ],
+        "condition": {
+          "functionBody": "return model.enableClimate !== false;"
+        }
+      },
+      "heatSteeringWheel": {
+        "title": "Steering wheel heating",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          {
+            "title": "Let the car decide",
+            "enum": [
+              "auto"
+            ]
+          },
+          {
+            "title": "Off",
+            "enum": [
+              "off"
+            ]
+          },
+          {
+            "title": "Low",
+            "enum": [
+              "low"
+            ]
+          },
+          {
+            "title": "Medium",
+            "enum": [
+              "medium"
+            ]
+          },
+          {
+            "title": "High",
+            "enum": [
+              "high"
+            ]
+          }
+        ],
+        "condition": {
+          "functionBody": "return model.enableClimate !== false;"
+        }
+      },
       "enableChargerSensor": {
         "title": "Charger connected sensor",
         "type": "boolean",
@@ -177,6 +377,19 @@
         "enableChargeSwitch",
         "enableHonkFlash",
         "honkFlashMode"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Seat and steering wheel heating (beta)",
+      "description": "Applied every time climate is started from HomeKit. Not every car has heating on every seat.",
+      "expandable": true,
+      "items": [
+        "heatFrontLeftSeat",
+        "heatFrontRightSeat",
+        "heatRearLeftSeat",
+        "heatRearRightSeat",
+        "heatSteeringWheel"
       ]
     },
     {
