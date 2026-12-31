@@ -1,10 +1,8 @@
 # Changelog
 
-## 0.3.0-beta.2 — 31 December 2026
+## 0.3.0 — 31 December 2026
+- New: seat and steering wheel heating. Choose a level per seat and for the steering wheel; it is applied every time climate is started from HomeKit. The default (Auto) leaves it to the car, as before. This has not been confirmed on a real car yet: please report in an issue whether it works on yours.
 - New settings screen: tap the seats and steering wheel in a drawing of the car to set the heating, sliders for temperature and refresh intervals, and a light and dark look. Existing settings are kept. If the screen cannot load your settings, Homebridge's standard form is shown instead.
-
-## 0.3.0-beta.1 — 31 December 2026
-- New: seat and steering wheel heating. Choose a level per seat and for the steering wheel in the settings; it is applied every time climate is started from HomeKit. The default leaves it to the car, as before. Beta: not yet confirmed on a real car.
 
 ## 0.2.7 — 21 December 2026
 - Fix: after turning climate on (or off) in HomeKit, the switch could flip back after about 20 seconds, so you had to tap it twice. The car only reports the new climate state after about a minute. The switch now keeps the state you chose for up to 2 minutes while the plugin checks the car (after 20, 70 and 125 s); if the car has not confirmed by then, the switch follows the car again and the log says so. Same fix as kaohlive/Polestar v3.5.3.

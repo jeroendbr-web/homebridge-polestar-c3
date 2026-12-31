@@ -382,7 +382,7 @@
     },
     {
       "type": "fieldset",
-      "title": "Seat and steering wheel heating (beta)",
+      "title": "Seat and steering wheel heating",
       "description": "Applied every time climate is started from HomeKit. Not every car has heating on every seat.",
       "expandable": true,
       "items": [

@@ -71,7 +71,7 @@ Then restart Homebridge and fill in your details under **Plugins → Polestar �
 | `activePollIntervalMinutes` | Interval while charging or climate is on (advised: 15 or more) | 15 |
 | `climateAccessory` | `switch` or `thermostat` | `switch` |
 | `climateTemperature` | Target temperature (16–28 °C) | 21 |
-| `heatFrontLeftSeat`, `heatFrontRightSeat`, `heatRearLeftSeat`, `heatRearRightSeat`, `heatSteeringWheel` | Heating when climate starts: `auto` (let the car decide), `off`, `low`, `medium` or `high` (beta) | `auto` |
+| `heatFrontLeftSeat`, `heatFrontRightSeat`, `heatRearLeftSeat`, `heatRearRightSeat`, `heatSteeringWheel` | Heating when climate starts: `auto` (let the car decide), `off`, `low`, `medium` or `high`. Not every car supports this | `auto` |
 | `lowBatteryThreshold` | Low battery threshold (%) | 20 |
 | `enableLock`, `enableClimate`, `enableChargerSensor`, `enableOpenings` | Accessory on/off | `true` |
 | `enableWarnings`, `enableChargeSwitch`, `enableHonkFlash` | Accessory on/off | `false` |
